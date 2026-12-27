@@ -18,6 +18,7 @@ export type MenuItem = {
   pricePaise: number;
   available: boolean;
   featured?: boolean;
+  imageUrl?: string;
 };
 
 const item = (categoryId: MenuItem["categoryId"], id: string, name: string, rupees: number, description: string, extra: Partial<MenuItem> = {}): MenuItem =>

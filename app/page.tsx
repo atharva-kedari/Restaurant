@@ -1,4 +1,5 @@
 import { FoodCard } from "../components/food-card";
+import { MenuSearch } from "../components/menu-search";
 import { categories, menu } from "../lib/sample-menu";
 
 const grid = "mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
@@ -9,12 +10,13 @@ export default function Home() {
       <section className="py-14 md:py-20">
         <h1 className="max-w-3xl font-display text-5xl font-extrabold leading-none md:text-7xl">Hot food, one number, no fuss.</h1>
         <p className="mt-5 max-w-md text-lg text-muted">Order ahead for dine in or takeaway, then pay cash at the counter.</p>
-        <a href="#featured" className="mt-8 inline-block rounded-full bg-gold px-6 py-3 font-semibold text-bg hover:bg-gold-light">Browse the menu</a>
+        <a href="#menu" className="mt-8 inline-block rounded-full bg-gold px-6 py-3 font-semibold text-bg hover:bg-gold-light">Browse the menu</a>
       </section>
       <aside className="rounded-2xl border border-dashed border-gold bg-card p-5">
         <p className="font-semibold text-gold-light">Paneer burger combo for ₹350</p>
         <p className="text-muted">Burger, fries and a drink. Sample offer.</p>
       </aside>
+      <MenuSearch>
       <nav aria-label="Food categories" className="sticky top-0 z-10 -mx-5 mt-8 flex gap-2 overflow-x-auto bg-bg px-5 py-3">
         {categories.map((c) => (
           <a key={c.id} href={`#${c.id}`} className="shrink-0 rounded-full border border-line px-4 py-2 hover:border-gold">{c.name}</a>
@@ -30,6 +32,7 @@ export default function Home() {
           <div className={grid}>{menu.filter((i) => i.categoryId === c.id).map((i) => <FoodCard key={i.id} item={i} />)}</div>
         </section>
       ))}
+      </MenuSearch>
     </main>
   );
 }
