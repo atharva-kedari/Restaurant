@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0b0b0c;
+  --color-surface: #141414;
+  --color-card: #1b1b1b;
+  --color-gold: #d4af37;
+  --color-gold-light: #f5d889;
+  --color-line: #3a3020;
+  --color-ink: #f5f2ea;
+  --color-muted: #b5b0a6;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-body: "Figtree Variable", system-ui, sans-serif;
+}
+
+body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-body); }
+:focus-visible { outline: 2px solid var(--color-gold-light); outline-offset: 3px; }
