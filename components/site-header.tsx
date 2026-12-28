@@ -1,7 +1,7 @@
 import Link from "next/link";
+import { CartPanel } from "./cart-panel";
 
 const panels = [
-  { id: "cart", label: "Cart", text: "Your cart is empty. Adding food arrives in Milestone 5." },
   { id: "signin", label: "Sign in", text: "Mobile number sign-in arrives in Milestone 6." },
 ];
 
@@ -11,6 +11,7 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-3">
         <Link href="/" className="font-display text-xl font-bold text-gold">Ember &amp; Gold</Link>
         <div className="flex gap-2">
+          <CartPanel />
           {panels.map((p) => (
             <button key={p.id} type="button" popoverTarget={p.id} className="rounded-full border border-gold px-4 py-1.5 text-gold-light hover:bg-card">{p.label}</button>
           ))}

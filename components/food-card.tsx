@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { MenuItem } from "../lib/sample-menu";
 import { formatMoney } from "../lib/money";
+import { AddButton } from "./add-button";
 
 export function FoodCard({ item }: { item: MenuItem }) {
   return (
@@ -18,7 +19,7 @@ export function FoodCard({ item }: { item: MenuItem }) {
         <div className="mt-4 flex items-center justify-between gap-3">
           <p className="font-semibold text-gold-light">{formatMoney(item.pricePaise)}</p>
           {item.available ? (
-            <button type="button" disabled className="rounded-full border border-line px-4 py-1.5 text-muted">Add soon</button>
+            <AddButton item={item} />
           ) : (
             <p className="rounded-full bg-line px-3 py-1 text-sm">Sold out</p>
           )}
