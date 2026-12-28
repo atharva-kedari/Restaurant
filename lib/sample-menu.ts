@@ -12,7 +12,7 @@ export const categories = [
 
 export type MenuItem = {
   id: string;
-  categoryId: (typeof categories)[number]["id"];
+  categoryId: string;
   name: string;
   description: string;
   pricePaise: number;
