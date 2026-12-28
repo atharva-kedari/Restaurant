@@ -2,12 +2,13 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { debouncedSearch } from "../lib/debounced-search";
-import { categories, type MenuItem } from "../lib/sample-menu";
+import type { Category } from "../lib/menu-repository";
+import type { MenuItem } from "../lib/sample-menu";
 import { FoodCard } from "./food-card";
 
 type Result = { url: string; items: MenuItem[] | null };
 
-export function MenuSearch({ children }: { children: ReactNode }) {
+export function MenuSearch({ categories, children }: { categories: Category[]; children: ReactNode }) {
   const [q, setQ] = useState("");
   const [category, setCategory] = useState("");
   const [result, setResult] = useState<Result>({ url: "", items: null });

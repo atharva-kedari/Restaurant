@@ -1,10 +1,13 @@
 import { FoodCard } from "../components/food-card";
 import { MenuSearch } from "../components/menu-search";
-import { categories, menu } from "../lib/sample-menu";
+import { getCategories, getMenu } from "../lib/menu-repository";
 
 const grid = "mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const [categories, menu] = await Promise.all([getCategories(), getMenu({ limit: 200 })]);
   return (
     <main className="mx-auto max-w-5xl px-5 pb-16">
       <section className="py-14 md:py-20">
@@ -16,7 +19,7 @@ export default function Home() {
         <p className="font-semibold text-gold-light">Paneer burger combo for ₹350</p>
         <p className="text-muted">Burger, fries and a drink. Sample offer.</p>
       </aside>
-      <MenuSearch>
+      <MenuSearch categories={categories}>
       <nav aria-label="Food categories" className="sticky top-0 z-10 -mx-5 mt-8 flex gap-2 overflow-x-auto bg-bg px-5 py-3">
         {categories.map((c) => (
           <a key={c.id} href={`#${c.id}`} className="shrink-0 rounded-full border border-line px-4 py-2 hover:border-gold">{c.name}</a>
