@@ -1,5 +1,6 @@
 // Creates collections and indexes, then adds sample data. Safe to run again: existing records are not overwritten.
 import { MongoClient } from "mongodb";
+import { sampleAssignments, sampleGroups } from "../lib/customization.ts";
 import { categories, menu } from "../lib/sample-menu.ts";
 
 const uri = process.env.MONGODB_URI;
@@ -27,7 +28,17 @@ try {
     const category = await cats.findOne({ slug: categoryId });
     await items.updateOne({ slug: id }, { $setOnInsert: { ...item, categoryId: category!._id, archived: false } }, { upsert: true });
   }
-  console.log(`Ready: ${await cats.countDocuments()} categories, ${await items.countDocuments()} menu items`);
+  const groups = db.collection("customizationGroups");
+  await groups.createIndex({ slug: 1 }, { unique: true });
+  for (const { id, ...group } of sampleGroups) {
+    await groups.updateOne({ slug: id }, { $setOnInsert: group }, { upsert: true });
+  }
+  for (const [slug, groupSlugs] of Object.entries(sampleAssignments)) {
+    const found = await groups.find({ slug: { $in: groupSlugs } }).toArray();
+    const groupIds = groupSlugs.map((s) => found.find((g) => g.slug === s)!._id);
+    await items.updateOne({ slug, groupIds: { $exists: false } }, { $set: { groupIds } });
+  }
+  console.log(`Ready: ${await cats.countDocuments()} categories, ${await items.countDocuments()} menu items, ${await groups.countDocuments()} option groups`);
 } finally {
   await client.close();
 }

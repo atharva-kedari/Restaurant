@@ -1,3 +1,5 @@
+import type { Group } from "./customization";
+
 // Temporary sample data. MongoDB replaces this in Milestone 4.
 export const categories = [
   { id: "burgers", name: "Burgers" },
@@ -19,6 +21,7 @@ export type MenuItem = {
   available: boolean;
   featured?: boolean;
   imageUrl?: string;
+  groups?: Group[];
 };
 
 const item = (categoryId: MenuItem["categoryId"], id: string, name: string, rupees: number, description: string, extra: Partial<MenuItem> = {}): MenuItem =>
