@@ -2,6 +2,8 @@ import { afterAll, describe, expect, it } from "vitest";
 import { ObjectId } from "mongodb";
 import { confirmCash } from "./counter";
 import { advance, complete, kitchenQueue } from "./kitchen";
+import { saveCategory, saveItem } from "./admin";
+import { getMenu } from "./menu-repository";
 import { getClient, getDb } from "./db";
 import { createOrder, expireUnpaid } from "./orders";
 import { searchMenu } from "./search";
@@ -9,7 +11,7 @@ import { searchMenu } from "./search";
 // Runs only with `pnpm test:db`, in a separate database so real orders are untouched.
 describe.skipIf(!process.env.MONGODB_URI)("orders in MongoDB", () => {
   process.env.MONGODB_DB = "ember_gold_test";
-  const names = ["orders", "activeOrderNumbers", "users", "payments"];
+  const names = ["orders", "activeOrderNumbers", "users", "payments", "categories", "menuItems", "auditLogs"];
   const input = { type: "Takeaway" as const, expectedPaise: 9000, lines: [{ key: "k", itemId: "lime-soda", optionIds: [], quantity: 1 }] };
   const order = (user: number, key: string) => createOrder({ userId: `u${user}`, phone: "+919876543210" }, { ...input, idempotencyKey: key }, searchMenu(""));
 
@@ -42,4 +44,14 @@ describe.skipIf(!process.env.MONGODB_URI)("orders in MongoDB", () => {
     await complete(id);
     expect(await db.collection("activeOrderNumbers").countDocuments()).toBe(0);
   }, 60_000);
+
+  it("shows a new food on the menu and hides it once archived", async () => {
+    const staff = new ObjectId();
+    await saveCategory({ name: "Test meals", sortOrder: 1, active: true }, staff);
+    const food = { name: "Test dosa", description: "", categoryId: "test-meals", pricePaise: 12000, available: true, featured: false, archived: false };
+    await saveItem(food, staff);
+    expect((await getMenu()).map((i) => i.id)).toEqual(["test-dosa"]);
+    await saveItem({ ...food, archived: true }, staff, "test-dosa");
+    expect(await getMenu()).toEqual([]);
+  }, 30_000);
 });
