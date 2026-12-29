@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { formatMoney } from "../../lib/money";
 
-type Row = { _id: string; number: string; type: string; status: string; paymentStatus: string; totalPaise: number; items: { name: string; quantity: number; options: { name: string }[] }[] };
+type Row = { _id: string; number: string; type: string; status: string; paymentStatus: string; totalPaise: number; note?: string; items: { name: string; quantity: number; options: { name: string }[] }[] };
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Row[]>();
@@ -38,6 +38,7 @@ export default function OrdersPage() {
           <ul className="mt-2 text-muted">
             {o.items.map((i, n) => <li key={n}>{i.quantity} × {i.name}{i.options.length > 0 && ` (${i.options.map((x) => x.name).join(", ")})`}</li>)}
           </ul>
+          {o.note && <p className="text-muted">Note: {o.note}</p>}
           <p className="mt-2 font-semibold">{formatMoney(o.totalPaise)}</p>
         </article>
       ))}

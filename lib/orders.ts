@@ -8,10 +8,10 @@ export class OrderError extends Error {
   constructor(message: string, public status = 409) { super(message); }
 }
 
-export type OrderInput = { type: "Dine In" | "Takeaway"; lines: QuoteRequestLine[]; expectedPaise: number; idempotencyKey: string };
+export type OrderInput = { type: "Dine In" | "Takeaway"; lines: QuoteRequestLine[]; expectedPaise: number; idempotencyKey: string; note?: string };
 export type Order = {
-  _id: ObjectId; number: string; userId: string; source: "website" | "counter"; lines?: QuoteRequestLine[]; counterMobile?: string; paidAt?: Date; type: OrderInput["type"];
-  status: "Awaiting Payment" | "Confirmed" | "Expired"; paymentStatus: "Pending" | "Paid" | "Cancelled";
+  _id: ObjectId; number: string; userId: string; source: "website" | "counter"; lines?: QuoteRequestLine[]; counterMobile?: string; paidAt?: Date; completedAt?: Date; note?: string; type: OrderInput["type"];
+  status: "Awaiting Payment" | "Confirmed" | "Preparing" | "Ready" | "Completed" | "Expired"; paymentStatus: "Pending" | "Paid" | "Cancelled";
   items: ReturnType<typeof snapshot>; totalPaise: number; createdAt: Date; expiresAt: Date; idempotencyKey: string;
 };
 type Reservation = { _id: string; orderId: ObjectId };
@@ -58,7 +58,7 @@ export async function createOrder(customer: { userId: string; phone?: string; co
     if (!number) throw new OrderError("We can’t take more orders right now. Please ask at the counter.", 503);
     const now = new Date();
     const order: Order = {
-      ...same, _id: new ObjectId(), number, source: counter ? "counter" : "website", lines: input.lines, ...(customer.counterMobile && { counterMobile: customer.counterMobile }), type: input.type, status: "Awaiting Payment", paymentStatus: "Pending",
+      ...same, _id: new ObjectId(), number, source: counter ? "counter" : "website", lines: input.lines, ...(input.note && { note: input.note }), ...(customer.counterMobile && { counterMobile: customer.counterMobile }), type: input.type, status: "Awaiting Payment", paymentStatus: "Pending",
       items: snapshot(quote.lines, input.lines), totalPaise: quote.subtotalPaise,
       createdAt: now, expiresAt: new Date(now.getTime() + UNPAID_MINUTES * 60_000),
     };

@@ -1,6 +1,6 @@
 # Ember & Gold
 
-Restaurant ordering app. Status: Milestone 8 (cashier at /cashier). Create staff with `pnpm staff:create <username>`. Copy .env.example to .env.local, then run `pnpm db:setup`.
+Restaurant ordering app. Status: Milestone 9 (cashier at /cashier, kitchen at /kitchen). Create staff with `pnpm staff:create <username>`. Copy .env.example to .env.local, then run `pnpm db:setup`.
 
     pnpm install
     pnpm dev        # http://localhost:3000

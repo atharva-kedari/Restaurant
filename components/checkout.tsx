@@ -9,6 +9,7 @@ const gold = "mt-3 w-full rounded-full bg-gold px-5 py-2 font-semibold text-bg d
 export function Checkout({ totalPaise, blocked, onPlaced }: { totalPaise: number; blocked: boolean; onPlaced: (number: string) => void }) {
   const cart = useCart();
   const [type, setType] = useState("Dine In");
+  const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const attempt = useRef({ body: "", key: "" });
@@ -17,14 +18,14 @@ export function Checkout({ totalPaise, blocked, onPlaced }: { totalPaise: number
   async function place() {
     setBusy(true);
     setError("");
-    const order = JSON.stringify({ type, lines: cart, expectedPaise: totalPaise });
+    const order = JSON.stringify({ type, note, lines: cart, expectedPaise: totalPaise });
     // The same order keeps the same key, so a retry can't create a duplicate.
     if (attempt.current.body !== order) attempt.current = { body: order, key: `${Date.now()}-${Math.random().toString(36).slice(2)}` };
     try {
       const res = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...JSON.parse(order), idempotencyKey: attempt.current.key }) });
       const data: { number?: string; error?: string } = await res.json();
       if (!res.ok || !data.number) setError(data.error ?? "The order didn’t go through.");
-      else { onPlaced(data.number); setCart([]); }
+      else { onPlaced(data.number); setCart([]); setNote(""); }
     } catch {
       setError("No connection. Try again.");
     }
@@ -45,6 +46,7 @@ export function Checkout({ totalPaise, blocked, onPlaced }: { totalPaise: number
             <label key={t} className="flex gap-2"><input type="radio" name="type" checked={type === t} onChange={() => setType(t)} />{t}</label>
           ))}
         </fieldset>
+        <input value={note} maxLength={140} onChange={(e) => setNote(e.target.value)} aria-label="Cooking instructions" placeholder="Cooking note, e.g. no onion" className="mt-3 w-full rounded-lg border border-line bg-surface px-3 py-2" />
         {error && <p role="alert" className="mt-2 text-gold-light">{error}</p>}
         <button type="button" disabled={busy || blocked} onClick={place} className={gold}>{busy ? "Placing order…" : "Place order"}</button>
       </Show>

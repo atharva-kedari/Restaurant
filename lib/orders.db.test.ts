@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { ObjectId } from "mongodb";
 import { confirmCash } from "./counter";
+import { advance, complete, kitchenQueue } from "./kitchen";
 import { getClient, getDb } from "./db";
 import { createOrder, expireUnpaid } from "./orders";
 import { searchMenu } from "./search";
@@ -32,5 +33,13 @@ describe.skipIf(!process.env.MONGODB_URI)("orders in MongoDB", () => {
     expect(await db.collection("payments").countDocuments()).toBe(1);
     await expireUnpaid(new Date(Date.now() + 2 * 3_600_000));
     expect(await db.collection("activeOrderNumbers").countDocuments()).toBe(1); // the paid order keeps its number
+    const id = placed[1]._id.toString();
+    await expect(complete(id)).rejects.toThrow();
+    const [ticket] = await kitchenQueue();
+    expect(ticket).not.toHaveProperty("userId");
+    await advance(id, "Preparing");
+    await advance(id, "Ready");
+    await complete(id);
+    expect(await db.collection("activeOrderNumbers").countDocuments()).toBe(0);
   }, 60_000);
 });
