@@ -31,6 +31,7 @@ export async function login(username: string, password: string) {
 }
 
 export const CASHIER: Staff["role"][] = ["cashier", "manager", "owner"];
+export const MANAGER: Staff["role"][] = ["manager", "owner"];
 export const KITCHEN: Staff["role"][] = ["kitchen", "cashier", "manager", "owner"];
 export const getCashier = () => getStaff(CASHIER);
 
