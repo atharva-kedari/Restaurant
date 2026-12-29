@@ -10,7 +10,7 @@ export function AccountButton() {
           <button type="button" className="rounded-full border border-gold px-4 py-1.5 text-gold-light hover:bg-card">Sign in</button>
         </SignInButton>
       </Show>
-      <Show when="signed-in"><UserButton /></Show>
+      <Show when="signed-in"><a href="/orders" className="text-muted hover:text-gold-light">My orders</a><UserButton /></Show>
     </>
   );
 }

@@ -1,6 +1,6 @@
 # Ember & Gold
 
-Restaurant ordering app. Status: Milestone 6 (mobile OTP sign-in with Clerk). Copy .env.example to .env.local, then run `pnpm db:setup`.
+Restaurant ordering app. Status: Milestone 7 (website orders and four-digit numbers). Copy .env.example to .env.local, then run `pnpm db:setup`.
 
     pnpm install
     pnpm dev        # http://localhost:3000
