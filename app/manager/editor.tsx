@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { formatMoney } from "../../lib/money";
@@ -75,6 +76,7 @@ export function Editor({ categories, items }: { categories: Category[]; items: I
         <h1 className="font-display text-3xl font-bold">Manage menu</h1>
         <button type="button" className="text-muted underline" onClick={async () => { await send("/api/staff/logout", {}); router.refresh(); }}>Sign out</button>
       </div>
+      <nav className="mt-2 flex gap-4 text-gold underline"><Link href="/manager/options">Options</Link><Link href="/manager/staff">Staff</Link></nav>
       <details className={box}><summary className="font-semibold text-gold">Add food</summary><ItemForm categories={categories} /></details>
       <details className={box}>
         <summary className="font-semibold text-gold">Categories ({categories.length})</summary>

@@ -4,4 +4,4 @@ import { clerkEnabled } from "./lib/clerk-enabled";
 
 export default clerkEnabled ? clerkMiddleware() : () => NextResponse.next();
 
-export const config = { matcher: ["/((?!_next|.*\\..*).*)", "/(api|trpc)(.*)", "/__clerk/(.*)"] };
+export const config = { matcher: ["/((?!_next|[^?]*\\.(?:css|js|png|jpe?g|webp|gif|svg|ico|woff2?|webmanifest)).*)", "/(api|trpc)(.*)", "/__clerk/(.*)"] };
