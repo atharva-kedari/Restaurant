@@ -15,3 +15,10 @@
 
 body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-body); }
 :focus-visible { outline: 2px solid var(--color-gold-light); outline-offset: 3px; }
+
+@media print {
+  header { display: none; }
+  body { background: #fff; }
+  main { padding: 0 !important; }
+  @page { margin: 0; }
+}

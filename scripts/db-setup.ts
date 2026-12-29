@@ -44,6 +44,11 @@ try {
   await db.collection("activeOrderNumbers").createIndex({ orderId: 1 }, { unique: true });
   await db.collection("users").createIndex({ authUserId: 1 }, { unique: true });
   await db.collection("users").createIndex({ verifiedPhone: 1 });
+  await db.collection("staff").createIndex({ username: 1 }, { unique: true });
+  await db.collection("staffSessions").createIndex({ tokenHash: 1 }, { unique: true });
+  await db.collection("staffSessions").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+  await db.collection("loginAttempts").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+  await db.collection("payments").createIndex({ orderId: 1 }, { unique: true });
   console.log(`Ready: ${await cats.countDocuments()} categories, ${await items.countDocuments()} menu items, ${await groups.countDocuments()} option groups`);
 } finally {
   await client.close();

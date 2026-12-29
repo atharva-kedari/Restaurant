@@ -10,8 +10,8 @@ export class OrderError extends Error {
 
 export type OrderInput = { type: "Dine In" | "Takeaway"; lines: QuoteRequestLine[]; expectedPaise: number; idempotencyKey: string };
 export type Order = {
-  _id: ObjectId; number: string; userId: string; source: "website"; type: OrderInput["type"];
-  status: "Awaiting Payment" | "Expired"; paymentStatus: "Pending" | "Cancelled";
+  _id: ObjectId; number: string; userId: string; source: "website" | "counter"; lines?: QuoteRequestLine[]; counterMobile?: string; paidAt?: Date; type: OrderInput["type"];
+  status: "Awaiting Payment" | "Confirmed" | "Expired"; paymentStatus: "Pending" | "Paid" | "Cancelled";
   items: ReturnType<typeof snapshot>; totalPaise: number; createdAt: Date; expiresAt: Date; idempotencyKey: string;
 };
 type Reservation = { _id: string; orderId: ObjectId };
@@ -33,8 +33,9 @@ export async function expireUnpaid(now = new Date()) {
   }));
 }
 
-export async function createOrder(customer: { userId: string; phone: string }, input: OrderInput, menu: MenuItem[]): Promise<Order> {
+export async function createOrder(customer: { userId: string; phone?: string; counterMobile?: string }, input: OrderInput, menu: MenuItem[]): Promise<Order> {
   const { orders, numbers, users } = await collections();
+  const counter = customer.userId.startsWith("counter:");
   const same = { userId: customer.userId, idempotencyKey: input.idempotencyKey };
   const repeat = await orders.findOne(same);
   if (repeat) return repeat;
@@ -45,10 +46,10 @@ export async function createOrder(customer: { userId: string; phone: string }, i
   if (quote.subtotalPaise !== input.expectedPaise) throw new OrderError("Prices have changed. Please review your cart.");
 
   await expireUnpaid();
-  if (await orders.countDocuments({ userId: customer.userId, status: "Awaiting Payment" }) >= MAX_UNPAID_ORDERS) {
+  if (!counter && await orders.countDocuments({ userId: customer.userId, status: "Awaiting Payment" }) >= MAX_UNPAID_ORDERS) {
     throw new OrderError("Please pay for your waiting orders first.", 429);
   }
-  await users.updateOne({ authUserId: customer.userId },
+  if (!counter) await users.updateOne({ authUserId: customer.userId },
     { $set: { verifiedPhone: customer.phone }, $setOnInsert: { createdAt: new Date() } }, { upsert: true });
 
   const client = await getClient();
@@ -57,7 +58,7 @@ export async function createOrder(customer: { userId: string; phone: string }, i
     if (!number) throw new OrderError("We can’t take more orders right now. Please ask at the counter.", 503);
     const now = new Date();
     const order: Order = {
-      ...same, _id: new ObjectId(), number, source: "website", type: input.type, status: "Awaiting Payment", paymentStatus: "Pending",
+      ...same, _id: new ObjectId(), number, source: counter ? "counter" : "website", lines: input.lines, ...(customer.counterMobile && { counterMobile: customer.counterMobile }), type: input.type, status: "Awaiting Payment", paymentStatus: "Pending",
       items: snapshot(quote.lines, input.lines), totalPaise: quote.subtotalPaise,
       createdAt: now, expiresAt: new Date(now.getTime() + UNPAID_MINUTES * 60_000),
     };
