@@ -38,6 +38,12 @@ try {
     const groupIds = groupSlugs.map((s) => found.find((g) => g.slug === s)!._id);
     await items.updateOne({ slug, groupIds: { $exists: false } }, { $set: { groupIds } });
   }
+  await db.collection("orders").createIndex({ userId: 1, idempotencyKey: 1 }, { unique: true });
+  await db.collection("orders").createIndex({ userId: 1, createdAt: -1 });
+  await db.collection("orders").createIndex({ status: 1, expiresAt: 1 });
+  await db.collection("activeOrderNumbers").createIndex({ orderId: 1 }, { unique: true });
+  await db.collection("users").createIndex({ authUserId: 1 }, { unique: true });
+  await db.collection("users").createIndex({ verifiedPhone: 1 });
   console.log(`Ready: ${await cats.countDocuments()} categories, ${await items.countDocuments()} menu items, ${await groups.countDocuments()} option groups`);
 } finally {
   await client.close();
