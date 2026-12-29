@@ -1,4 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
+import { ObjectId } from "mongodb";
+import { confirmCash } from "./counter";
 import { getClient, getDb } from "./db";
 import { createOrder, expireUnpaid } from "./orders";
 import { searchMenu } from "./search";
@@ -6,7 +8,7 @@ import { searchMenu } from "./search";
 // Runs only with `pnpm test:db`, in a separate database so real orders are untouched.
 describe.skipIf(!process.env.MONGODB_URI)("orders in MongoDB", () => {
   process.env.MONGODB_DB = "ember_gold_test";
-  const names = ["orders", "activeOrderNumbers", "users"];
+  const names = ["orders", "activeOrderNumbers", "users", "payments"];
   const input = { type: "Takeaway" as const, expectedPaise: 9000, lines: [{ key: "k", itemId: "lime-soda", optionIds: [], quantity: 1 }] };
   const order = (user: number, key: string) => createOrder({ userId: `u${user}`, phone: "+919876543210" }, { ...input, idempotencyKey: key }, searchMenu(""));
 
@@ -24,7 +26,11 @@ describe.skipIf(!process.env.MONGODB_URI)("orders in MongoDB", () => {
     expect(new Set(placed.map((o) => o.number)).size).toBe(8);
     expect((await order(0, "key-0")).number).toBe(placed[0].number);
     expect(await db.collection("orders").countDocuments()).toBe(8);
+    const pay = () => confirmCash(placed[1]._id.toString(), 9000, 10000, new ObjectId());
+    const results = await Promise.allSettled([pay(), pay()]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(await db.collection("payments").countDocuments()).toBe(1);
     await expireUnpaid(new Date(Date.now() + 2 * 3_600_000));
-    expect(await db.collection("activeOrderNumbers").countDocuments()).toBe(0);
+    expect(await db.collection("activeOrderNumbers").countDocuments()).toBe(1); // the paid order keeps its number
   }, 60_000);
 });
