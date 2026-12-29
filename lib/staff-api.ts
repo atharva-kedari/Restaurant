@@ -1,7 +1,7 @@
 import { OrderError } from "./orders";
-import { getCashier } from "./staff-auth";
+import { CASHIER, getStaff } from "./staff-auth";
 
-type Cashier = NonNullable<Awaited<ReturnType<typeof getCashier>>>;
+type Member = NonNullable<Awaited<ReturnType<typeof getStaff>>>;
 export const reply = (data: unknown, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "private, no-store" } });
 
 export async function handle(request: Request, work: (body: unknown) => Promise<unknown>) {
@@ -16,9 +16,11 @@ export async function handle(request: Request, work: (body: unknown) => Promise<
   }
 }
 
-export const asCashier = (request: Request, work: (body: unknown, cashier: Cashier) => Promise<unknown>) =>
+export const asStaff = (roles: Parameters<typeof getStaff>[0], request: Request, work: (body: unknown, staff: Member) => Promise<unknown>) =>
   handle(request, async (body) => {
-    const cashier = await getCashier();
-    if (!cashier) throw new OrderError("Please sign in again", 401);
-    return work(body, cashier);
+    const staff = await getStaff(roles);
+    if (!staff) throw new OrderError("Please sign in again", 401);
+    return work(body, staff);
   });
+
+export const asCashier = (request: Request, work: (body: unknown, staff: Member) => Promise<unknown>) => asStaff(CASHIER, request, work);

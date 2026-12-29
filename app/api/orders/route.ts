@@ -1,11 +1,12 @@
 import { z } from "zod";
+import { note } from "../../../lib/schemas";
 import { getCustomer } from "../../../lib/auth";
 import { clerkEnabled } from "../../../lib/clerk-enabled";
 import { getMenu } from "../../../lib/menu-repository";
 import { createOrder, listOrders, OrderError } from "../../../lib/orders";
 
 const body = z.object({
-  type: z.enum(["Dine In", "Takeaway"]), expectedPaise: z.int().min(0), idempotencyKey: z.string().min(8).max(80),
+  type: z.enum(["Dine In", "Takeaway"]), note, expectedPaise: z.int().min(0), idempotencyKey: z.string().min(8).max(80),
   lines: z.array(z.object({ key: z.string().max(300), itemId: z.string().max(60), optionIds: z.array(z.string().max(60)).max(20), quantity: z.int().min(1).max(20) })).min(1).max(30),
 });
 const reply = (data: unknown, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "private, no-store" } });

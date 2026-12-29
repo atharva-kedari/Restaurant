@@ -11,13 +11,15 @@ const field = "rounded-lg border border-line bg-card px-3 py-2";
 const button = "rounded-full border border-line px-4 py-2 disabled:opacity-50";
 const gold = "rounded-full bg-gold px-5 py-2 font-semibold text-bg disabled:opacity-50";
 const newKey = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-type Found = { _id: string; number: string; type: string; status: string; lines?: QuoteRequestLine[] };
+type Found = { _id: string; number: string; type: string; status: string; note?: string; lines?: QuoteRequestLine[] };
 
 export function Pos({ menu }: { menu: MenuItem[] }) {
   const [lines, setLines] = useState<QuoteRequestLine[]>([]);
   const [order, setOrder] = useState<{ id: string; number: string }>();
   const [type, setType] = useState("Dine In");
   const [mobile, setMobile] = useState("");
+  const [note, setNote] = useState("");
+  const [handover, setHandover] = useState<Found>();
   const [search, setSearch] = useState("");
   const [number, setNumber] = useState("");
   const [cash, setCash] = useState("");
@@ -43,7 +45,7 @@ export function Pos({ menu }: { menu: MenuItem[] }) {
   const received = Math.round(Number(cash) * 100);
   const ready = current && !current.lines.some((l) => l.error) && received >= total;
 
-  function reset() { setLines([]); setOrder(undefined); setMobile(""); setCash(""); setNumber(""); setPaid(undefined); setError(""); setKey(newKey()); }
+  function reset() { setLines([]); setOrder(undefined); setMobile(""); setNote(""); setHandover(undefined); setCash(""); setNumber(""); setPaid(undefined); setError(""); setKey(newKey()); }
   async function run(work: () => Promise<void>) {
     setBusy(true); setError("");
     try { await work(); } catch (e) { setError((e as Error).message); }
@@ -53,16 +55,18 @@ export function Pos({ menu }: { menu: MenuItem[] }) {
 
   const find = () => run(async () => {
     const found = await send<Found>("/api/counter/lookup", { number });
+    setHandover(found.status === "Ready" ? found : undefined);
+    if (found.status === "Ready") return;
     if (found.status !== "Awaiting Payment") throw new Error(`Order ${found.number} is already ${found.status.toLowerCase()}`);
     if (!found.lines) throw new Error("This older order can’t be opened. Create it again.");
-    setLines(found.lines); setType(found.type); setOrder({ id: found._id, number: found.number });
+    setLines(found.lines); setType(found.type); setNote(found.note ?? ""); setOrder({ id: found._id, number: found.number });
   });
 
   const pay = () => run(async () => {
     let target = order;
     if (target) await send(`/api/counter/orders/${target.id}`, { lines, expectedPaise: total }, "PATCH");
     else {
-      target = await send<{ id: string; number: string }>("/api/counter/orders", { type, lines, expectedPaise: total, idempotencyKey: key, mobile });
+      target = await send<{ id: string; number: string }>("/api/counter/orders", { type, lines, expectedPaise: total, idempotencyKey: key, mobile, note });
       setOrder(target);
     }
     setPaid(await send<Paid>("/api/counter/confirm", { id: target.id, expectedPaise: total, receivedPaise: received }));
@@ -77,6 +81,11 @@ export function Pos({ menu }: { menu: MenuItem[] }) {
           <input value={number} onChange={(e) => setNumber(e.target.value)} inputMode="numeric" maxLength={4} aria-label="Order number" placeholder="Order number" className={`${field} w-full`} />
           <button disabled={busy || number.length !== 4} className={button}>Find</button>
         </form>
+        {handover && (
+          <button type="button" disabled={busy} className={`${gold} mt-3 w-full`} onClick={() => run(async () => { await send(`/api/orders/${handover._id}/complete`, {}); reset(); })}>
+            Order {handover.number} is ready: mark {handover.type === "Dine In" ? "served" : "collected"}
+          </button>
+        )}
         <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search food" placeholder="Search food" className={`${field} mt-4 w-full`} />
         <ul className="mt-2 max-h-[60vh] overflow-y-auto">
           {menu.filter((i) => i.available && i.name.toLowerCase().includes(search.toLowerCase())).map((i) => (
@@ -93,6 +102,7 @@ export function Pos({ menu }: { menu: MenuItem[] }) {
             <input value={mobile} onChange={(e) => setMobile(e.target.value)} inputMode="tel" aria-label="Customer mobile" placeholder="Mobile (optional)" className={field} />
           </div>
         )}
+        {order ? note && <p className="mt-2">Note: {note}</p> : <input value={note} maxLength={140} onChange={(e) => setNote(e.target.value)} aria-label="Cooking instructions" placeholder="Cooking note" className={`${field} mt-2 w-full`} />}
         <ul>
           {lines.map((line) => {
             const q = current?.lines.find((l) => l.key === line.key);

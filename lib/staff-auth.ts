@@ -30,13 +30,17 @@ export async function login(username: string, password: string) {
   (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", path: "/", expires: expiresAt });
 }
 
-export async function getCashier() {
+export const CASHIER: Staff["role"][] = ["cashier", "manager", "owner"];
+export const KITCHEN: Staff["role"][] = ["kitchen", "cashier", "manager", "owner"];
+export const getCashier = () => getStaff(CASHIER);
+
+export async function getStaff(roles: Staff["role"][]) {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const db = await getDb();
   const session = await db.collection("staffSessions").findOne({ tokenHash: digest(token), expiresAt: { $gt: new Date() } });
   if (!session) return null;
-  return db.collection<Staff>("staff").findOne({ _id: session.staffId, active: true, role: { $in: ["cashier", "manager", "owner"] } }, { projection: { passwordHash: 0 } });
+  return db.collection<Staff>("staff").findOne({ _id: session.staffId, active: true, role: { $in: roles } }, { projection: { passwordHash: 0 } });
 }
 
 export async function logout() {
