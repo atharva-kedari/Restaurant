@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { confirmCash } from "./counter";
 import { advance, complete, kitchenQueue } from "./kitchen";
 import { saveCategory, saveItem } from "./admin";
+import { cancelOrder } from "./admin-orders";
 import { claimOrder } from "./claim";
 import { getMenu } from "./menu-repository";
 import { getClient, getDb } from "./db";
@@ -70,5 +71,12 @@ describe.skipIf(!process.env.MONGODB_URI)("orders in MongoDB", () => {
     const [mine] = await listOrders(account.userId);
     expect(mine.number).toBe(placed.number);
     expect(mine).not.toHaveProperty("counterMobile");
+  }, 30_000);
+
+  it("cancels once and frees the number", async () => {
+    const placed = await createOrder({ userId: "counter:s2" }, { ...input, idempotencyKey: "cancel-1" }, searchMenu(""));
+    await cancelOrder(placed._id.toString(), "Customer left", new ObjectId());
+    await expect(cancelOrder(placed._id.toString(), "Again", new ObjectId())).rejects.toThrow();
+    expect(await (await getDb()).collection("activeOrderNumbers").countDocuments({ orderId: placed._id })).toBe(0);
   }, 30_000);
 });

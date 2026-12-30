@@ -10,8 +10,8 @@ export class OrderError extends Error {
 
 export type OrderInput = { type: "Dine In" | "Takeaway"; lines: QuoteRequestLine[]; expectedPaise: number; idempotencyKey: string; note?: string };
 export type Order = {
-  _id: ObjectId; number: string; userId: string; source: "website" | "counter"; lines?: QuoteRequestLine[]; counterMobile?: string; linkedUserId?: string; linkedAt?: Date; paidAt?: Date; completedAt?: Date; note?: string; type: OrderInput["type"];
-  status: "Awaiting Payment" | "Confirmed" | "Preparing" | "Ready" | "Completed" | "Expired"; paymentStatus: "Pending" | "Paid" | "Cancelled";
+  _id: ObjectId; number: string; userId: string; source: "website" | "counter"; lines?: QuoteRequestLine[]; counterMobile?: string; linkedUserId?: string; linkedAt?: Date; paidAt?: Date; completedAt?: Date; cancelledAt?: Date; cancelReason?: string; note?: string; type: OrderInput["type"];
+  status: "Awaiting Payment" | "Confirmed" | "Preparing" | "Ready" | "Completed" | "Expired" | "Cancelled"; paymentStatus: "Pending" | "Paid" | "Cancelled" | "Refunded";
   items: ReturnType<typeof snapshot>; totalPaise: number; createdAt: Date; expiresAt: Date; idempotencyKey: string;
 };
 type Reservation = { _id: string; orderId: ObjectId };
