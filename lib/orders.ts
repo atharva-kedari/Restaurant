@@ -10,7 +10,7 @@ export class OrderError extends Error {
 
 export type OrderInput = { type: "Dine In" | "Takeaway"; lines: QuoteRequestLine[]; expectedPaise: number; idempotencyKey: string; note?: string };
 export type Order = {
-  _id: ObjectId; number: string; userId: string; source: "website" | "counter"; lines?: QuoteRequestLine[]; counterMobile?: string; paidAt?: Date; completedAt?: Date; note?: string; type: OrderInput["type"];
+  _id: ObjectId; number: string; userId: string; source: "website" | "counter"; lines?: QuoteRequestLine[]; counterMobile?: string; linkedUserId?: string; linkedAt?: Date; paidAt?: Date; completedAt?: Date; note?: string; type: OrderInput["type"];
   status: "Awaiting Payment" | "Confirmed" | "Preparing" | "Ready" | "Completed" | "Expired"; paymentStatus: "Pending" | "Paid" | "Cancelled";
   items: ReturnType<typeof snapshot>; totalPaise: number; createdAt: Date; expiresAt: Date; idempotencyKey: string;
 };
@@ -80,5 +80,5 @@ export async function createOrder(customer: { userId: string; phone?: string; co
 export async function listOrders(userId: string) {
   await expireUnpaid();
   const { orders } = await collections();
-  return orders.find({ userId }, { projection: { userId: 0, idempotencyKey: 0 } }).sort({ createdAt: -1 }).limit(20).toArray();
+  return orders.find({ $or: [{ userId }, { linkedUserId: userId }] }, { projection: { userId: 0, linkedUserId: 0, counterMobile: 0, idempotencyKey: 0 } }).sort({ createdAt: -1 }).limit(20).toArray();
 }

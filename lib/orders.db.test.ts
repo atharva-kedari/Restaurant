@@ -3,9 +3,10 @@ import { ObjectId } from "mongodb";
 import { confirmCash } from "./counter";
 import { advance, complete, kitchenQueue } from "./kitchen";
 import { saveCategory, saveItem } from "./admin";
+import { claimOrder } from "./claim";
 import { getMenu } from "./menu-repository";
 import { getClient, getDb } from "./db";
-import { createOrder, expireUnpaid } from "./orders";
+import { createOrder, expireUnpaid, listOrders } from "./orders";
 import { searchMenu } from "./search";
 
 // Runs only with `pnpm test:db`, in a separate database so real orders are untouched.
@@ -53,5 +54,21 @@ describe.skipIf(!process.env.MONGODB_URI)("orders in MongoDB", () => {
     expect((await getMenu()).map((i) => i.id)).toEqual(["test-dosa"]);
     await saveItem({ ...food, archived: true }, staff, "test-dosa");
     expect(await getMenu()).toEqual([]);
+  }, 30_000);
+
+  it("links a counter order only to the right account, and never one from before registration", async () => {
+    const counterMobile = "+919812345678";
+    const placed = await createOrder({ userId: "counter:s1", counterMobile }, { ...input, idempotencyKey: "counter-1" }, searchMenu(""));
+    const account = { userId: "new-customer", phone: counterMobile, registeredAt: new Date(placed.createdAt.getTime() - 1000) };
+    await expect(claimOrder({ ...account, registeredAt: new Date(placed.createdAt.getTime() + 1000) }, placed.number)).rejects.toThrow();
+    await expect(claimOrder({ ...account, phone: "+919800000000" }, placed.number)).rejects.toThrow();
+    const at = (ms: number) => new Date(placed.createdAt.getTime() + ms);
+    const day = 24 * 3_600_000;
+    await expect(claimOrder(account, placed.number, at(day + 1))).rejects.toThrow("This order has expired and cannot be added.");
+    await claimOrder(account, placed.number, at(day)); // exactly 24 hours is still allowed
+    await expect(claimOrder(account, placed.number)).rejects.toThrow();
+    const [mine] = await listOrders(account.userId);
+    expect(mine.number).toBe(placed.number);
+    expect(mine).not.toHaveProperty("counterMobile");
   }, 30_000);
 });
