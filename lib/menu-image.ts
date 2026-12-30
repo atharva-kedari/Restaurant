@@ -1,5 +1,6 @@
 import type { ObjectId } from "mongodb";
 import { deleteImage, isImage, MAX_BYTES, uploadImage } from "./cloudinary";
+import { invalidateMenu } from "./cache";
 import { getDb } from "./db";
 import { OrderError } from "./orders";
 
@@ -15,5 +16,6 @@ export async function setItemImage(slug: string, file: File | null, staffId: Obj
     await items.updateOne({ slug }, { $set: { imageUrl: saved.secure_url, imagePublicId: saved.public_id } });
   } else await items.updateOne({ slug }, { $unset: { imageUrl: "", imagePublicId: "" } });
   if (item.imagePublicId) await deleteImage(item.imagePublicId).catch(() => console.error("Old photo was not deleted"));
+  await invalidateMenu();
   await db.collection("auditLogs").insertOne({ staffId, action: file ? "photo.save" : "photo.remove", target: slug, at: new Date() });
 }

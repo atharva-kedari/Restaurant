@@ -2,6 +2,7 @@ import { ObjectId } from "mongodb";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { slugify } from "./admin";
+import { invalidateMenu } from "./cache";
 import { getDb } from "./db";
 import { OrderError } from "./orders";
 
@@ -29,6 +30,7 @@ export async function saveGroup({ id, itemIds, remove, ...group }: z.infer<typeo
     await groups.updateOne({ slug }, { $set: { ...group, options }, $setOnInsert: { _id } }, { upsert: true });
     await items.updateMany({ slug: { $in: itemIds } }, { $addToSet: { groupIds: _id } });
   }
+  await invalidateMenu();
   await db.collection("auditLogs").insertOne({ staffId, action: remove ? "options.remove" : "options.save", target: slug, at: new Date() });
 }
 
