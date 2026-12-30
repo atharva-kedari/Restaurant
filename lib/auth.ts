@@ -5,6 +5,7 @@ import { verifiedPhone } from "./phone";
 export async function getCustomer() {
   const { userId } = await auth();
   if (!userId) return null;
-  const phone = verifiedPhone(await currentUser());
-  return phone ? { userId, phone } : null;
+  const user = await currentUser();
+  const phone = verifiedPhone(user);
+  return user && phone ? { userId, phone, registeredAt: new Date(user.createdAt) } : null;
 }

@@ -7,7 +7,7 @@ import { quoteCart, type QuoteRequestLine } from "./quote";
 import type { MenuItem } from "./sample-menu";
 
 /** Only what a cashier needs: no customer ID or mobile number. */
-const visible = { userId: 0, counterMobile: 0, idempotencyKey: 0 } as const;
+const visible = { userId: 0, linkedUserId: 0, linkedAt: 0, counterMobile: 0, idempotencyKey: 0 } as const;
 const orders = async () => (await getDb()).collection<Order>("orders");
 
 export async function lookup(number: string) {
