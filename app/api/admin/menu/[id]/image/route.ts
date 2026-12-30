@@ -1,4 +1,5 @@
 import { setItemImage } from "../../../../../../lib/menu-image";
+import { limit } from "../../../../../../lib/rate-limit";
 import { OrderError } from "../../../../../../lib/orders";
 import { reply } from "../../../../../../lib/staff-api";
 import { getStaff, MANAGER } from "../../../../../../lib/staff-auth";
@@ -11,6 +12,7 @@ async function change(request: Request, { params }: Context) {
     if (origin && new URL(origin).host !== request.headers.get("host")) return reply({ error: "Not allowed" }, 403);
     const staff = await getStaff(MANAGER);
     if (!staff) return reply({ error: "Please sign in again" }, 401);
+    await limit(`upload:${staff._id}`, 10, 60);
     let file: File | null = null;
     if (request.method === "POST") {
       const value = (await request.formData()).get("file");

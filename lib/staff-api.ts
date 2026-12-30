@@ -1,3 +1,4 @@
+import { limit } from "./rate-limit";
 import { OrderError } from "./orders";
 import { CASHIER, getStaff } from "./staff-auth";
 
@@ -20,6 +21,7 @@ export const asStaff = (roles: Parameters<typeof getStaff>[0], request: Request,
   handle(request, async (body) => {
     const staff = await getStaff(roles);
     if (!staff) throw new OrderError("Please sign in again", 401);
+    await limit(`staff:${staff._id}`, 120, 60);
     return work(body, staff);
   });
 

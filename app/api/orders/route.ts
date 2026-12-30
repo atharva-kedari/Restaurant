@@ -3,6 +3,7 @@ import { note } from "../../../lib/schemas";
 import { getCustomer } from "../../../lib/auth";
 import { clerkEnabled } from "../../../lib/clerk-enabled";
 import { getMenu } from "../../../lib/menu-repository";
+import { limit } from "../../../lib/rate-limit";
 import { createOrder, listOrders, OrderError } from "../../../lib/orders";
 
 const body = z.object({
@@ -18,6 +19,7 @@ export async function POST(request: Request) {
   try {
     const customer = await getCustomer();
     if (!customer) return signIn();
+    await limit(`order:${customer.userId}`, 5, 60);
     const parsed = body.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return reply({ error: "Invalid order" }, 400);
     const order = await createOrder(customer, parsed.data, await getMenu({ limit: 500 }));

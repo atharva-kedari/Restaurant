@@ -1,13 +1,13 @@
 import { FoodCard } from "../components/food-card";
 import { MenuSearch } from "../components/menu-search";
-import { getCategories, getMenu } from "../lib/menu-repository";
+import { publicCategories, publicMenu } from "../lib/public-menu";
 
 const grid = "mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [categories, menu] = await Promise.all([getCategories(), getMenu({ limit: 200 })]);
+  const [categories, menu] = await Promise.all([publicCategories(), publicMenu()]);
   return (
     <main className="mx-auto max-w-5xl px-5 pb-16">
       <section className="py-14 md:py-20">

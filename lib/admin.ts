@@ -1,5 +1,6 @@
 import { MongoServerError, ObjectId } from "mongodb";
 import { z } from "zod";
+import { invalidateMenu } from "./cache";
 import { getDb } from "./db";
 import { OrderError } from "./orders";
 
@@ -39,6 +40,7 @@ export async function saveItem(input: z.infer<typeof itemInput>, staffId: Object
     if (await items.findOne({ slug })) throw new OrderError("That name already exists");
     await items.insertOne({ ...data, slug }).catch(duplicate);
   }
+  await invalidateMenu();
   await audit(staffId, id ? "menu.update" : "menu.create", slug);
 }
 
@@ -50,6 +52,7 @@ export async function saveCategory({ id, ...data }: z.infer<typeof categoryInput
     if (await categories.findOne({ slug })) throw new OrderError("That name already exists");
     await categories.insertOne({ ...data, slug }).catch(duplicate);
   }
+  await invalidateMenu();
   await audit(staffId, id ? "category.update" : "category.create", slug);
 }
 
