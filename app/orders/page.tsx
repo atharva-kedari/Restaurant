@@ -51,7 +51,7 @@ export default function OrdersPage() {
       {orders?.length === 0 && <p className="mt-4 text-muted">No orders yet. Add food from the menu.</p>}
       {orders?.map((o) => (
         <article key={o._id} className="mt-5 rounded-2xl border border-line bg-card p-5">
-          <h2 className="font-display text-3xl font-bold text-gold-light">{o.status === "Expired" ? "Expired order" : o.number}</h2>
+          <h2 className="font-display text-3xl font-bold text-gold-light">{["Expired", "Cancelled"].includes(o.status) ? `${o.status} order` : o.number}</h2>
           <p>{o.type} · {o.status} · Payment {o.paymentStatus.toLowerCase()}</p>
           <ul className="mt-2 text-muted">
             {o.items.map((i, n) => <li key={n}>{i.quantity} × {i.name}{i.options.length > 0 && ` (${i.options.map((x) => x.name).join(", ")})`}</li>)}

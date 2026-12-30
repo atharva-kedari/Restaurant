@@ -51,6 +51,8 @@ try {
   await db.collection("payments").createIndex({ orderId: 1 }, { unique: true });
   await db.collection("orders").createIndex({ counterMobile: 1, number: 1 }, { sparse: true });
   await db.collection("orders").createIndex({ linkedUserId: 1, createdAt: -1 }, { sparse: true });
+  await db.collection("orders").createIndex({ paymentStatus: 1, paidAt: 1 });
+  await db.collection("orders").createIndex({ createdAt: -1 });
   console.log(`Ready: ${await cats.countDocuments()} categories, ${await items.countDocuments()} menu items, ${await groups.countDocuments()} option groups`);
 } finally {
   await client.close();
