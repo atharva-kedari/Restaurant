@@ -1,6 +1,6 @@
-import Image from "next/image";
 import type { MenuItem } from "../lib/sample-menu";
 import { formatMoney } from "../lib/money";
+import { FoodImage } from "./food-image";
 import { AddButton } from "./add-button";
 
 export function FoodCard({ item }: { item: MenuItem }) {
@@ -8,7 +8,7 @@ export function FoodCard({ item }: { item: MenuItem }) {
     <article className="flex flex-col overflow-hidden rounded-2xl border border-line bg-card">
       <div className="relative grid aspect-[4/3] place-items-center bg-linear-to-br from-surface to-line">
         {item.imageUrl ? (
-          <Image src={item.imageUrl} alt={item.name} fill sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+          <FoodImage src={item.imageUrl} alt={item.name} />
         ) : (
           <span aria-hidden className="font-display text-6xl font-extrabold text-gold/60">{item.name[0]}</span>
         )}

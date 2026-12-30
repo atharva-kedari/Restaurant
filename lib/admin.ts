@@ -63,7 +63,7 @@ export async function adminData() {
     items: items.map((i) => ({
       id: i.slug as string, name: i.name as string, description: (i.description ?? "") as string,
       categoryId: (cats.find((c) => c._id.equals(i.categoryId))?.slug ?? "") as string, pricePaise: i.pricePaise as number,
-      available: i.available as boolean, featured: Boolean(i.featured), archived: i.archived as boolean,
+      available: i.available as boolean, featured: Boolean(i.featured), archived: i.archived as boolean, imageUrl: i.imageUrl as string | undefined,
     })),
   };
 }

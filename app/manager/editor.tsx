@@ -4,9 +4,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { formatMoney } from "../../lib/money";
 import { send } from "../cashier/send";
+import { Photo } from "./photo";
 
 type Category = { id: string; name: string; sortOrder: number; active: boolean };
-type Item = { id: string; name: string; description: string; categoryId: string; pricePaise: number; available: boolean; featured: boolean; archived: boolean };
+type Item = { imageUrl?: string; id: string; name: string; description: string; categoryId: string; pricePaise: number; available: boolean; featured: boolean; archived: boolean };
 
 const field = "rounded-lg border border-line bg-surface px-3 py-2";
 const gold = "rounded-full bg-gold px-5 py-2 font-semibold text-bg disabled:opacity-50";
@@ -88,6 +89,7 @@ export function Editor({ categories, items }: { categories: Category[]; items: I
         <details key={i.id} className={box}>
           <summary>{i.name} · {formatMoney(i.pricePaise)}{i.archived ? " · Archived" : !i.available && " · Sold out"}</summary>
           <ItemForm item={i} categories={categories} />
+          <Photo id={i.id} url={i.imageUrl} />
         </details>
       ))}
     </main>
