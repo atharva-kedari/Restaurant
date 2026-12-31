@@ -5,5 +5,7 @@ node_modules/
 *.tsbuildinfo
 next-env.d.ts
 coverage/
+test-results/
+playwright-report/
 .vercel/
 .DS_Store
