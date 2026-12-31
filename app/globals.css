@@ -17,8 +17,9 @@ body { background: var(--color-bg); color: var(--color-ink); font-family: var(--
 :focus-visible { outline: 2px solid var(--color-gold-light); outline-offset: 3px; }
 
 @media print {
-  header { display: none; }
   body { background: #fff; }
-  main { padding: 0 !important; }
+  body * { visibility: hidden; }
+  #receipt, #receipt * { visibility: visible; }
+  #receipt { position: absolute; inset: 0 auto auto 0; }
   @page { margin: 0; }
 }

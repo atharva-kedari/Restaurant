@@ -6,7 +6,7 @@ import type { QuoteLine } from "../lib/quote";
 import { Checkout } from "./checkout";
 import { CustomizeDialog } from "./customize-dialog";
 
-type Quote = { body: string; data?: { lines: QuoteLine[]; subtotalPaise: number } };
+type Quote = { body: string; data?: { lines: QuoteLine[]; subtotalPaise: number; discountPaise: number; totalPaise: number; couponError: string } };
 
 export function CartPanel() {
   const cart = useCart();
@@ -14,7 +14,8 @@ export function CartPanel() {
   const [opened, setOpened] = useState(0);
   const [editing, setEditing] = useState("");
   const [placed, setPlaced] = useState("");
-  const body = JSON.stringify({ lines: cart });
+  const [coupon, setCoupon] = useState("");
+  const body = JSON.stringify({ lines: cart, couponCode: coupon });
   const count = cart.reduce((sum, l) => sum + l.quantity, 0);
 
   useEffect(() => {
@@ -70,10 +71,13 @@ export function CartPanel() {
                   );
                 })}
               </ul>
-              <p className="mt-4 flex justify-between text-lg font-bold"><span>Subtotal</span><span className="text-gold-light">{formatMoney(quote.data.subtotalPaise)}</span></p>
-              <Checkout totalPaise={quote.data.subtotalPaise} blocked={quote.data.lines.some((l) => l.error)} onPlaced={setPlaced} />
+              {quote.data.discountPaise > 0 && <p className="mt-3 flex justify-between"><span>Discount</span><span>−{formatMoney(quote.data.discountPaise)}</span></p>}
+              <p className="mt-2 flex justify-between text-lg font-bold"><span>Total</span><span className="text-gold-light">{formatMoney(quote.data.totalPaise)}</span></p>
+              {quote.data.couponError && <p role="alert" className="text-gold-light">{quote.data.couponError}</p>}
+              <Checkout couponCode={coupon} totalPaise={quote.data.totalPaise} blocked={quote.data.lines.some((l) => l.error)} onPlaced={setPlaced} />
             </>
           )}
+        {cart.length > 0 && <input value={coupon} maxLength={20} onChange={(e) => setCoupon(e.target.value.trim().toUpperCase())} aria-label="Coupon code" placeholder="Coupon code" className="mt-3 w-full rounded-lg border border-line bg-surface px-3 py-2" />}
         <button type="button" popoverTarget="cart" popoverTargetAction="hide" className="mt-4 rounded-full bg-gold px-5 py-2 font-semibold text-bg">Close</button>
       </div>
     </>

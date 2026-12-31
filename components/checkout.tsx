@@ -6,7 +6,7 @@ import { clerkEnabled } from "../lib/clerk-enabled";
 
 const gold = "mt-3 w-full rounded-full bg-gold px-5 py-2 font-semibold text-bg disabled:opacity-50";
 
-export function Checkout({ totalPaise, blocked, onPlaced }: { totalPaise: number; blocked: boolean; onPlaced: (number: string) => void }) {
+export function Checkout({ couponCode, totalPaise, blocked, onPlaced }: { couponCode: string; totalPaise: number; blocked: boolean; onPlaced: (number: string) => void }) {
   const cart = useCart();
   const [type, setType] = useState("Dine In");
   const [note, setNote] = useState("");
@@ -18,7 +18,7 @@ export function Checkout({ totalPaise, blocked, onPlaced }: { totalPaise: number
   async function place() {
     setBusy(true);
     setError("");
-    const order = JSON.stringify({ type, note, lines: cart, expectedPaise: totalPaise });
+    const order = JSON.stringify({ type, note, couponCode, lines: cart, expectedPaise: totalPaise });
     // The same order keeps the same key, so a retry can't create a duplicate.
     if (attempt.current.body !== order) attempt.current = { body: order, key: `${Date.now()}-${Math.random().toString(36).slice(2)}` };
     try {

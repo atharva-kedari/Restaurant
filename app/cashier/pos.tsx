@@ -11,7 +11,7 @@ const field = "rounded-lg border border-line bg-card px-3 py-2";
 const button = "rounded-full border border-line px-4 py-2 disabled:opacity-50";
 const gold = "rounded-full bg-gold px-5 py-2 font-semibold text-bg disabled:opacity-50";
 const newKey = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-type Found = { _id: string; number: string; type: string; status: string; note?: string; lines?: QuoteRequestLine[] };
+type Found = { couponCode?: string; _id: string; number: string; type: string; status: string; note?: string; lines?: QuoteRequestLine[] };
 
 export function Pos({ menu }: { menu: MenuItem[] }) {
   const [lines, setLines] = useState<QuoteRequestLine[]>([]);
@@ -20,32 +20,33 @@ export function Pos({ menu }: { menu: MenuItem[] }) {
   const [mobile, setMobile] = useState("");
   const [note, setNote] = useState("");
   const [handover, setHandover] = useState<Found>();
+  const [couponCode, setCoupon] = useState("");
   const [search, setSearch] = useState("");
   const [number, setNumber] = useState("");
   const [cash, setCash] = useState("");
   const [picking, setPicking] = useState<MenuItem>();
-  const [quote, setQuote] = useState<{ body: string; lines: QuoteLine[]; subtotalPaise: number }>();
+  const [quote, setQuote] = useState<{ body: string; lines: QuoteLine[]; totalPaise: number; couponError: string }>();
   const [paid, setPaid] = useState<Paid>();
   const [key, setKey] = useState(newKey);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const body = JSON.stringify({ lines });
+  const body = JSON.stringify({ lines, couponCode });
 
   useEffect(() => {
     if (!lines.length) return;
     let stale = false;
-    send<{ lines: QuoteLine[]; subtotalPaise: number }>("/api/cart/quote", { lines })
+    send<{ lines: QuoteLine[]; totalPaise: number; couponError: string }>("/api/cart/quote", { lines, couponCode })
       .then((data) => { if (!stale) setQuote({ body, ...data }); })
       .catch((e: Error) => { if (!stale) setError(e.message); });
     return () => { stale = true; };
-  }, [body, lines]);
+  }, [body, lines, couponCode]);
 
   const current = lines.length && quote?.body === body ? quote : undefined;
-  const total = current?.subtotalPaise ?? 0;
+  const total = current?.totalPaise ?? 0;
   const received = Math.round(Number(cash) * 100);
-  const ready = current && !current.lines.some((l) => l.error) && received >= total;
+  const ready = current && !current.couponError && !current.lines.some((l) => l.error) && received >= total;
 
-  function reset() { setLines([]); setOrder(undefined); setMobile(""); setNote(""); setHandover(undefined); setCash(""); setNumber(""); setPaid(undefined); setError(""); setKey(newKey()); }
+  function reset() { setLines([]); setOrder(undefined); setMobile(""); setCoupon(""); setNote(""); setHandover(undefined); setCash(""); setNumber(""); setPaid(undefined); setError(""); setKey(newKey()); }
   async function run(work: () => Promise<void>) {
     setBusy(true); setError("");
     try { await work(); } catch (e) { setError((e as Error).message); }
@@ -59,14 +60,14 @@ export function Pos({ menu }: { menu: MenuItem[] }) {
     if (found.status === "Ready") return;
     if (found.status !== "Awaiting Payment") throw new Error(`Order ${found.number} is already ${found.status.toLowerCase()}`);
     if (!found.lines) throw new Error("This older order can’t be opened. Create it again.");
-    setLines(found.lines); setType(found.type); setNote(found.note ?? ""); setOrder({ id: found._id, number: found.number });
+    setLines(found.lines); setType(found.type); setCoupon(found.couponCode ?? ""); setNote(found.note ?? ""); setOrder({ id: found._id, number: found.number });
   });
 
   const pay = () => run(async () => {
     let target = order;
-    if (target) await send(`/api/counter/orders/${target.id}`, { lines, expectedPaise: total }, "PATCH");
+    if (target) await send(`/api/counter/orders/${target.id}`, { lines, couponCode, expectedPaise: total }, "PATCH");
     else {
-      target = await send<{ id: string; number: string }>("/api/counter/orders", { type, lines, expectedPaise: total, idempotencyKey: key, mobile, note });
+      target = await send<{ id: string; number: string }>("/api/counter/orders", { type, lines, couponCode, expectedPaise: total, idempotencyKey: key, mobile, note });
       setOrder(target);
     }
     setPaid(await send<Paid>("/api/counter/confirm", { id: target.id, expectedPaise: total, receivedPaise: received }));
@@ -120,6 +121,8 @@ export function Pos({ menu }: { menu: MenuItem[] }) {
             );
           })}
         </ul>
+        <input value={couponCode} maxLength={20} onChange={(e) => setCoupon(e.target.value.trim().toUpperCase())} aria-label="Coupon code" placeholder="Coupon code" className={`${field} mt-2 w-full`} />
+        {current?.couponError && <p role="alert">{current.couponError}</p>}
         <p className="mt-3 flex justify-between text-xl font-bold"><span>Total</span><span>{formatMoney(total)}</span></p>
         <input value={cash} onChange={(e) => setCash(e.target.value)} type="number" min="0" step="0.01" aria-label="Cash received in rupees" placeholder="Cash received (₹)" className={`${field} mt-2 w-full`} />
         <p className="mt-2">Change: {ready ? formatMoney(received - total) : "—"}</p>
