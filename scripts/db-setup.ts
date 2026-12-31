@@ -53,6 +53,7 @@ try {
   await db.collection("orders").createIndex({ linkedUserId: 1, createdAt: -1 }, { sparse: true });
   await db.collection("orders").createIndex({ paymentStatus: 1, paidAt: 1 });
   await db.collection("orders").createIndex({ createdAt: -1 });
+  await db.collection("coupons").createIndex({ code: 1 }, { unique: true });
   console.log(`Ready: ${await cats.countDocuments()} categories, ${await items.countDocuments()} menu items, ${await groups.countDocuments()} option groups`);
 } finally {
   await client.close();

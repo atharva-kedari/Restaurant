@@ -1,15 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Receipt, type Bill } from "../../components/receipt";
 import { formatMoney } from "../../lib/money";
 import { send } from "../cashier/send";
 
-type Row = { _id: string; number: string; type: string; status: string; paymentStatus: string; totalPaise: number; note?: string; items: { name: string; quantity: number; options: { name: string }[] }[] };
+type Row = Bill & { _id: string; number: string; type: string; status: string; paymentStatus: string; totalPaise: number; note?: string; items: { name: string; quantity: number; options: { name: string }[] }[] };
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Row[]>();
   const [error, setError] = useState("");
   const [number, setNumber] = useState("");
   const [message, setMessage] = useState("");
+  const [receipt, setReceipt] = useState("");
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
@@ -58,6 +60,8 @@ export default function OrdersPage() {
           </ul>
           {o.note && <p className="text-muted">Note: {o.note}</p>}
           <p className="mt-2 font-semibold">{formatMoney(o.totalPaise)}</p>
+          {o.paymentStatus === "Paid" && <button type="button" onClick={() => setReceipt(receipt === o._id ? "" : o._id)} className="text-gold underline">{receipt === o._id ? "Hide receipt" : "Receipt"}</button>}
+          {receipt === o._id && <Receipt order={o} />}
         </article>
       ))}
     </main>

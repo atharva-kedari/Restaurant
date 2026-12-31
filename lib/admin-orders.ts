@@ -42,7 +42,7 @@ export async function reportData({ start, end }: { start: Date; end: Date }) {
   const categories = await db.collection("categories").find().toArray();
   const names = new Map(staff.map((s) => [s._id.toString(), s.username as string]));
   const cashierOf = new Map(payments.map((p) => [p.orderId.toString(), names.get(p.cashierId.toString()) ?? "unknown"]));
-  const sales: Sale[] = paid.map((o) => ({ number: o.number, paidAt: o.paidAt!, source: o.source, type: o.type, totalPaise: o.totalPaise, items: o.items, cashier: cashierOf.get(o._id.toString()) ?? "unknown" }));
+  const sales: Sale[] = paid.map((o) => ({ number: o.number, paidAt: o.paidAt!, source: o.source, type: o.type, totalPaise: o.totalPaise, discountPaise: o.discountPaise, items: o.items, cashier: cashierOf.get(o._id.toString()) ?? "unknown" }));
   const categoryOf = new Map(items.map((i) => [i.slug as string, (categories.find((c) => c._id.equals(i.categoryId))?.name ?? "Other") as string]));
   const now: Record<string, number> = {};
   for (const status of ["Awaiting Payment", "Preparing", "Ready"] as const) now[status] = await collection.countDocuments({ status });

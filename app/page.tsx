@@ -1,5 +1,7 @@
 import { FoodCard } from "../components/food-card";
 import { MenuSearch } from "../components/menu-search";
+import { cached } from "../lib/cache";
+import { activeOffers } from "../lib/settings";
 import { publicCategories, publicMenu } from "../lib/public-menu";
 
 const grid = "mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
@@ -7,7 +9,7 @@ const grid = "mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [categories, menu] = await Promise.all([publicCategories(), publicMenu()]);
+  const [categories, menu, offers] = await Promise.all([publicCategories(), publicMenu(), cached("offers", 300, activeOffers)]);
   return (
     <main className="mx-auto max-w-5xl px-5 pb-16">
       <section className="py-14 md:py-20">
@@ -15,10 +17,12 @@ export default async function Home() {
         <p className="mt-5 max-w-md text-lg text-muted">Order ahead for dine in or takeaway, then pay cash at the counter.</p>
         <a href="#menu" className="mt-8 inline-block rounded-full bg-gold px-6 py-3 font-semibold text-bg hover:bg-gold-light">Browse the menu</a>
       </section>
-      <aside className="rounded-2xl border border-dashed border-gold bg-card p-5">
-        <p className="font-semibold text-gold-light">Paneer burger combo for ₹350</p>
-        <p className="text-muted">Burger, fries and a drink. Sample offer.</p>
-      </aside>
+      {offers.map((o) => (
+        <aside key={o.title} className="mb-3 rounded-2xl border border-dashed border-gold bg-card p-5">
+          <p className="font-semibold text-gold-light">{o.title}</p>
+          <p className="text-muted">{o.text}</p>
+        </aside>
+      ))}
       <MenuSearch categories={categories}>
       <nav aria-label="Food categories" className="sticky top-0 z-10 -mx-5 mt-8 flex gap-2 overflow-x-auto bg-bg px-5 py-3">
         {categories.map((c) => (

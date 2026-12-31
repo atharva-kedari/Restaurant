@@ -32,7 +32,7 @@ export function Reports() {
       {!data ? <p className="mt-4">{result.query === query ? result.error : "Loading…"}</p> : (
         <>
           <div className="mt-4 grid gap-3 sm:grid-cols-4">
-            {[["Cash sales", formatMoney(data.paise)], ["Paid orders", data.orders], ["Average order", formatMoney(data.averagePaise)], ["Discounts", formatMoney(0)],
+            {[["Cash sales", formatMoney(data.paise)], ["Paid orders", data.orders], ["Average order", formatMoney(data.averagePaise)], ["Discounts", formatMoney(data.discountPaise)],
               ["Pending payment now", data.counts["Awaiting Payment"]], ["Preparing now", data.counts.Preparing], ["Ready now", data.counts.Ready], ["Completed / cancelled", `${data.counts.Completed} / ${data.counts.Cancelled}`]].map(([label, value]) => (
               <div key={label} className={card}><p className="text-muted">{label}</p><p className="text-2xl font-bold">{value}</p></div>
             ))}

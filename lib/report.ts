@@ -1,4 +1,4 @@
-export type Sale = { number: string; paidAt: Date; source: string; type: string; totalPaise: number; cashier: string; items: { itemId: string; name: string; quantity: number; totalPaise: number }[] };
+export type Sale = { number: string; paidAt: Date; source: string; type: string; totalPaise: number; discountPaise?: number; cashier: string; items: { itemId: string; name: string; quantity: number; totalPaise: number }[] };
 
 const india = (date: Date) => new Date(date.getTime() + 5.5 * 3_600_000).toISOString();
 
@@ -16,7 +16,7 @@ export function summarize(sales: Sale[], categoryOf: Map<string, string>) {
   const paise = sales.reduce((sum, s) => sum + s.totalPaise, 0);
   const lines = sales.flatMap((s) => s.items);
   return {
-    orders: sales.length, paise, averagePaise: sales.length ? Math.round(paise / sales.length) : 0,
+    orders: sales.length, paise, discountPaise: sales.reduce((sum, s) => sum + (s.discountPaise ?? 0), 0), averagePaise: sales.length ? Math.round(paise / sales.length) : 0,
     days: group(sales.map((s) => [india(s.paidAt).slice(0, 10), 1, s.totalPaise])).sort((a, b) => a.name.localeCompare(b.name)),
     hours: group(sales.map((s) => [`${india(s.paidAt).slice(11, 13)}:00`, 1, s.totalPaise])).sort((a, b) => a.name.localeCompare(b.name)),
     foods: group(lines.map((l) => [l.name, l.quantity, l.totalPaise])).slice(0, 10),
